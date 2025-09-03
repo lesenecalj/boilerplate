@@ -1,6 +1,9 @@
 import express from 'express';
 import dotenv from 'dotenv';
 
+process.on('uncaughtException', console.error);
+process.on('unhandledRejection', console.error);
+
 dotenv.config();
 
 import userRoutes from './routes/user.route.js';

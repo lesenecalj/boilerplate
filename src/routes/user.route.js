@@ -1,5 +1,4 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
 import UserService from '../services/user.service.js';
 import {
   authToken,
@@ -10,34 +9,33 @@ import {
 const router = express.Router();
 const userService = new UserService();
 
-
-router.post('/login', validateBodyUser, (req, res) => {
-  const jwtSecret = process.env.JWT_SECRET || '';
-  const { email, password } = req.body;
-  const userSaved = userService.save({ email, password });
-  const accessToken = jwt.sign({ email }, jwtSecret, {
-    expiresIn: '1h',
-  });
-  return res.status(201).send({ accessToken });
+router.post('/login', validateBodyUser, async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    const accessToken = await userService.save({ email, password });
+    return res.status(201).send({ accessToken });
+  } catch (error) {
+    next(error);
+  }
 });
 
-router.get('/:id', authToken, validateUserIdParam, (req, res) => {
+router.get('/:id', authToken, validateUserIdParam, async (req, res) => {
   console.log('req.user:', req.user);
   const { id } = req.params;
-  const user = userService.findById(id);
+  const user = await userService.findById(id);
   res.status(200).json(user);
 });
 
-router.put('/:id', validateUserIdParam, validateBodyUser, (req, res) => {
+router.put('/:id', validateUserIdParam, validateBodyUser, async (req, res) => {
   const { email } = req.body;
   const { id } = req.params;
-  const user = userService.update(id, { email });
+  const user = await userService.update(id, { email });
   res.json(user);
 });
 
-router.delete('/:id', validateUserIdParam, (req, res) => {
+router.delete('/:id', validateUserIdParam, async (req, res) => {
   const { id } = req.params;
-  userService.delete(id);
+  await userService.delete(id);
   res.status(204).send();
 });
 

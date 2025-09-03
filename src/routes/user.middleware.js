@@ -24,7 +24,7 @@ export function authToken(req, res, next) {
     throw new Error('Token is invalid');
   }
   jwt.verify(token, jwtSecret, (err, user) => {
-    if (!token) {
+    if (err || !token) {
       throw new Error('Token is invalid');
     }
     req.user = user;
