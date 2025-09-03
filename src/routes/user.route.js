@@ -29,7 +29,7 @@ router.get('/:id', authToken, validateUserIdParam, async (req, res) => {
 router.put('/:id', validateUserIdParam, validateBodyUser, async (req, res) => {
   const { email } = req.body;
   const { id } = req.params;
-  const user = await userService.update(id, { email });
+  const user = await userService.update(id, email);
   res.json(user);
 });
 

@@ -1,43 +1,41 @@
 import UserRepository from '../repositories/user.repository.js';
+import jwt from 'jsonwebtoken';
 
 export default class UserService {
-userRepository;
+  userRepository;
   constructor() {
     this.userRepository = new UserRepository();
   }
 
-  findById(id) {
-    const user = this.userRepository.findById(id);
+  async findById(id) {
+    const user = await this.userRepository.findById(id);
     if (!user) {
       throw new Error('User not found');
     }
     return user;
   }
 
-  update(id, field) {
-    const { name } = field;
-    if(!name) {
+  update(id, email) {
+    if (!id || !email) {
       throw new Error("Name isn't defined");
     }
-    const user = this.findById(id);
-    user.name = name;
-    return user;
+    return this.userRepository.update(id, email);
   }
 
-  save(user) {
-    return this.userRepository.save(user);
+  async save(user) {
+    const jwtSecret = process.env.JWT_SECRET || '';
+    console.log({user});
+    await this.userRepository.save(user);
+    const accessToken = jwt.sign({ email: user.email }, jwtSecret, {
+      expiresIn: '1h',
+    });
+    return accessToken;
   }
 
-  delete(id) {
+  async delete(id) {
     if (!id) {
       throw new Error("Id isn't defined");
     }
-    const users = this.userRepository.findAll();
-    const index = users.findIndex((user) => user.id == id);
-    if (index === -1) {
-      throw new Error('User not found');
-    }
-    
-    return this.userRepository.delete(index);
+    await this.userRepository.delete({ id });
   }
 }

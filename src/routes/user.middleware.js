@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken';
 
 export function validateBodyUser(req, res, next) {
-  const { email, password } = req.body;
-  if (!email || !password) {
+  const { email } = req.body;
+  if (!email) {
     throw new Error('Body is wrong');
   }
   next();
