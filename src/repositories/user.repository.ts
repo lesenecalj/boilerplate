@@ -1,12 +1,12 @@
 import { AppDataSource } from '../data-source.js';
-import UserSchema from '../entities/users.js';
+import { User } from '../entities/users.js';
 import bcrypt from 'bcrypt';
 
 export default class UserRepository {
   repo;
 
   constructor() {
-    this.repo = AppDataSource.getRepository(UserSchema);
+    this.repo = AppDataSource.getRepository(User);
   }
 
   async findAll() {
@@ -15,11 +15,11 @@ export default class UserRepository {
     });
   }
 
-  async findById(id) {
+  async findById(id: string) {
     return this.repo.findOne({ where: { id } });
   }
 
-  async update(id, email) {
+  async update(id: string, email: string) {
     await this.repo.update({ id }, { email });
     const updated = await this.repo.findOne({
       where: { id },
@@ -28,10 +28,10 @@ export default class UserRepository {
     return updated;
   }
 
-  async save(user) {
+  async save(user: User) {
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(user.password, saltRounds);
-    const saved = await this.repo.save({ ...user, password: hashedPassword});
+    const saved = await this.repo.save({ ...user, password: hashedPassword });
     return {
       id: saved.id,
       email: saved.email,
@@ -40,7 +40,7 @@ export default class UserRepository {
     };
   }
 
-  async delete(id) {
+  async delete(id: string) {
     const result = await this.repo.delete(id);
     return (result.affected ?? 0) > 0;
   }

@@ -1,18 +1,21 @@
 import express from 'express';
-import UserService from '../services/user.service.js';
 import {
   authToken,
+  validateBody,
   validateBodyUser,
   validateUserIdParam,
 } from './user.middleware.js';
+import { CreateUserDto } from '../dtos/create.user.dto.js';
+import { User } from '../entities/users.js';
+import UserService from '../services/user.service.js';
 
 const router = express.Router();
 const userService = new UserService();
 
-router.post('/login', validateBodyUser, async (req, res, next) => {
+router.post('/login', validateBody(CreateUserDto), async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const accessToken = await userService.save({ email, password });
+    const accessToken = await userService.save({ email, password } as User);
     return res.status(201).send({ accessToken });
   } catch (error) {
     next(error);

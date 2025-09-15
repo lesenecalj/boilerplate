@@ -1,3 +1,4 @@
+import { User } from '../entities/users.js';
 import UserRepository from '../repositories/user.repository.js';
 import jwt from 'jsonwebtoken';
 
@@ -7,7 +8,7 @@ export default class UserService {
     this.userRepository = new UserRepository();
   }
 
-  async findById(id) {
+  async findById(id: string) {
     const user = await this.userRepository.findById(id);
     if (!user) {
       throw new Error('User not found');
@@ -15,16 +16,15 @@ export default class UserService {
     return user;
   }
 
-  update(id, email) {
+  update(id: string, email: string) {
     if (!id || !email) {
       throw new Error("Name isn't defined");
     }
     return this.userRepository.update(id, email);
   }
 
-  async save(user) {
+  async save(user: User) {
     const jwtSecret = process.env.JWT_SECRET || '';
-    console.log({user});
     await this.userRepository.save(user);
     const accessToken = jwt.sign({ email: user.email }, jwtSecret, {
       expiresIn: '1h',
@@ -32,7 +32,7 @@ export default class UserService {
     return accessToken;
   }
 
-  async delete(id) {
+  async delete(id: string) {
     if (!id) {
       throw new Error("Id isn't defined");
     }

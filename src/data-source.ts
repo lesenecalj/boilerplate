@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
-import UserSchema from './entities/users.js';
+import {User} from './entities/users';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -9,7 +9,7 @@ export const AppDataSource = new DataSource({
   username: process.env.PGUSER || 'postgres',
   password: process.env.PGPASSWORD || 'postgres',
   database: process.env.PGDATABASE || 'boilerplate',
-  entities: [UserSchema],
+  entities: [User],
   synchronize: true, // true for dev only; prefer migrations in real projects
   logging: false,
 });
